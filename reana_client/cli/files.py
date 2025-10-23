@@ -520,25 +520,10 @@ def move_files(ctx, source, target, workflow, access_token):  # noqa: D301
 def workflow_disk_usage(
     ctx, workflow, access_token, summarize, filters, human_readable_or_raw
 ):  # noqa: D301
-    """Get workspace disk usage.
-
-    The ``du`` command allows to chech the disk usage of given workspace.
-
-    Examples: \n
-    \t $ reana-client du -w myanalysis.42 -s \n
-    \t $ reana-client du -w myanalysis.42 -s --human-readable \n
-    \t $ reana-client du -w myanalysis.42 --filter name=data/
-    """
-    from reana_client.api.client import get_workflow_disk_usage
-
-    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
-    for p in ctx.params:
-        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
 
     search_filter = None
-    headers = ["size", "name"]
-    if filters:
-        _, search_filter = parse_filter_parameters(filters, headers)
+    for p in ctx.params:
+        logging.debug("{param}: {value}".format(param=p, value=ctx.params[p]))
     if workflow:
         try:
             parameters = {"summarize": summarize, "search": search_filter}
@@ -563,3 +548,18 @@ def workflow_disk_usage(
                 "Disk usage could not be retrieved: \n{}".format(e), msg_type="error",
             )
             sys.exit(1)
+    headers = ["size", "name"]
+    """Get workspace disk usage.
+
+    The ``du`` command allows to chech the disk usage of given workspace.
+
+    Examples: \n
+    \t $ reana-client du -w myanalysis.42 -s \n
+    \t $ reana-client du -w myanalysis.42 -s --human-readable \n
+    \t $ reana-client du -w myanalysis.42 --filter name=data/
+    """
+    if filters:
+        _, search_filter = parse_filter_parameters(filters, headers)
+    from reana_client.api.client import get_workflow_disk_usage
+
+    logging.debug("command: {}".format(ctx.command_path.replace(" ", ".")))
