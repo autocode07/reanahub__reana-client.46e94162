@@ -166,7 +166,16 @@ def get_workflow_status(workflow, access_token):
 
 def create_workflow(reana_specification, name, access_token):
     """Create a workflow."""
+    validate_workflow_name(name)
+    if is_uuid_v4(name):
+        raise ValueError("Workflow name cannot be a valid UUIDv4")
+    if not access_token:
+        raise Exception(ERROR_MESSAGES["missing_access_token"])
+    if os.environ.get("REANA_SERVER_URL") is None:
+        raise Exception("Environment variable REANA_SERVER_URL is not set")
+    
     try:
+        _validate_reana_yaml(reana_specification)
         (response, http_response) = current_rs_api_client.api.create_workflow(
             reana_specification=json.loads(
                 json.dumps(reana_specification, sort_keys=True)
